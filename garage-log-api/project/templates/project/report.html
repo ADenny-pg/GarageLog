@@ -1,0 +1,34 @@
+{% extends 'project/base.html' %}
+{% comment %} File: report.html | Author: Alen Denny (adenny@bu.edu) | Description: spending reports and charts {% endcomment %}
+{% block title %}Reports &middot; Garage Log{% endblock %}
+
+{% block content %}
+<h1>Reports</h1>
+
+{% if has_data %}
+<section class="card">{{ category_chart|safe }}</section>
+<section class="card">{{ month_chart|safe }}</section>
+
+<section class="card">
+  <h2>Cost per mile</h2>
+  <p class="muted">Total spent divided by the miles between a car's first and last logged service.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Car</th><th>Total spent</th><th>Miles covered</th><th>Cost per mile</th></tr></thead>
+      <tbody>
+        {% for row in per_car %}
+        <tr>
+          <td><a href="{% url 'show_car' row.car.pk %}">{{ row.car }}</a></td>
+          <td>${{ row.total|floatformat:2 }}</td>
+          <td>{{ row.miles }}</td>
+          <td>{% if row.cost_per_mile is not None %}${{ row.cost_per_mile }}{% else %}Needs 2+ services{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<p class="empty">Log a few services and your spending reports will show up here.</p>
+{% endif %}
+{% endblock %}

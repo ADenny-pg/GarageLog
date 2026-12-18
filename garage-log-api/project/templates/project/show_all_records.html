@@ -1,0 +1,66 @@
+{% extends 'project/base.html' %}
+{% comment %} File: show_all_records.html | Author: Alen Denny (adenny@bu.edu) | Description: searchable, filterable service history {% endcomment %}
+{% block title %}Service History &middot; Garage Log{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Service History</h1>
+  <a class="button" href="{% url 'create_record' %}">Log service</a>
+</div>
+
+<section class="card">
+  <form method="get" class="filter-form">
+    {% for field in filter_form %}
+    <div class="field">
+      {{ field.label_tag }}
+      {{ field }}
+      {{ field.errors }}
+    </div>
+    {% endfor %}
+    <div class="actions">
+      <button type="submit" class="button">Filter</button>
+      <a class="button button-secondary" href="{% url 'show_all_records' %}">Clear</a>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>{{ paginator.count }} record{{ paginator.count|pluralize }}</h2>
+    <span class="muted">Total: ${{ total_cost|floatformat:2 }}</span>
+  </div>
+  {% if records %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Car</th><th>Service</th><th>Mileage</th><th>Cost</th><th>Shop</th></tr></thead>
+      <tbody>
+        {% for record in records %}
+        <tr>
+          <td><a href="{% url 'show_record' record.pk %}">{{ record.date }}</a></td>
+          <td>{{ record.car }}</td>
+          <td>{{ record.service_type }}</td>
+          <td>{{ record.mileage }} mi</td>
+          <td>${{ record.cost }}</td>
+          <td>{{ record.shop_name|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+    <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">&laquo; Previous</a>
+    {% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next &raquo;</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <p class="empty">No service records match.</p>
+  {% endif %}
+</section>
+{% endblock %}

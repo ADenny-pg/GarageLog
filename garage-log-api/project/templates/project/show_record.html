@@ -1,0 +1,28 @@
+{% extends 'project/base.html' %}
+{% comment %} File: show_record.html | Author: Alen Denny (adenny@bu.edu) | Description: one service record {% endcomment %}
+{% block title %}{{ record.service_type }} &middot; Garage Log{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ record.service_type }}</h1>
+  <div class="actions">
+    <a class="button button-secondary" href="{% url 'update_record' record.pk %}">Edit</a>
+    <a class="button button-danger" href="{% url 'delete_record' record.pk %}">Delete</a>
+  </div>
+</div>
+
+<section class="card narrow">
+  <dl class="details">
+    <dt>Car</dt><dd><a href="{% url 'show_car' record.car.pk %}">{{ record.car }}</a></dd>
+    <dt>Date</dt><dd>{{ record.date }}</dd>
+    <dt>Mileage</dt><dd>{{ record.mileage }} mi</dd>
+    <dt>Cost</dt><dd>${{ record.cost }}</dd>
+    <dt>Shop</dt><dd>{{ record.shop_name|default:"—" }}</dd>
+    <dt>Notes</dt><dd>{{ record.notes|default:"—" }}</dd>
+  </dl>
+  {% if record.receipt_image %}
+  <h2>Receipt</h2>
+  <img class="receipt" src="{{ record.receipt_image.url }}" alt="Receipt">
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<!-- File: base.html | Author: Alen Denny (adenny@bu.edu) | Description: shared layout and navigation -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Garage Log{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'project/styles.css' %}">
+</head>
+<body>
+  {% with current=request.resolver_match.url_name %}
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">&#9881;</span> Garage Log</a>
+      <nav class="site-nav">
+        {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" {% if current == 'dashboard' %}class="active"{% endif %}>Dashboard</a>
+        <a href="{% url 'show_all_cars' %}" {% if 'car' in current %}class="active"{% endif %}>My Cars</a>
+        <a href="{% url 'show_all_records' %}" {% if 'record' in current %}class="active"{% endif %}>Service History</a>
+        <a href="{% url 'report' %}" {% if current == 'report' %}class="active"{% endif %}>Reports</a>
+        <form method="post" action="{% url 'project_logout' %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="nav-button">Log out</button>
+        </form>
+        {% else %}
+        <a href="{% url 'project_login' %}" {% if current == 'project_login' %}class="active"{% endif %}>Log in</a>
+        <a href="{% url 'project_signup' %}" {% if current == 'project_signup' %}class="active"{% endif %}>Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  {% endwith %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">Garage Log &middot; CS412 final project</footer>
+</body>
+</html>

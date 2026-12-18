@@ -1,0 +1,31 @@
+{% extends 'project/base.html' %}
+{% comment %} File: show_all_cars.html | Author: Alen Denny (adenny@bu.edu) | Description: list of the owner's cars {% endcomment %}
+{% block title %}My Cars &middot; Garage Log{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My Cars</h1>
+    <p class="lead">Everything in your garage, in one place.</p>
+  </div>
+  <a class="button" href="{% url 'create_car' %}">Add car</a>
+</div>
+
+{% if cars %}
+<div class="grid three">
+  {% for car in cars %}
+  <article class="card car-card">
+    {% if car.image %}
+    <img class="car-photo" src="{{ car.image.url }}" alt="{{ car }}">
+    {% else %}
+    <div class="car-photo placeholder">{{ car.make|slice:":1"|upper }}</div>
+    {% endif %}
+    <h2><a href="{% url 'show_car' car.pk %}">{{ car }}</a></h2>
+    <p class="muted">{{ car.current_mileage }} mi &middot; <a href="{% url 'update_mileage' car.pk %}">Update mileage</a></p>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">No cars yet. <a href="{% url 'create_car' %}">Add your first car.</a></p>
+{% endif %}
+{% endblock %}

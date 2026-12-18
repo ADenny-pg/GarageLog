@@ -1,0 +1,94 @@
+{% extends 'project/base.html' %}
+{% comment %} File: dashboard.html | Author: Alen Denny (adenny@bu.edu) | Description: home page with maintenance status {% endcomment %}
+{% block title %}Dashboard &middot; Garage Log{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Welcome back{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
+    <p class="lead">Here is what needs attention across your garage.</p>
+  </div>
+  <div class="actions">
+    <a class="button" href="{% url 'create_record' %}">Log service</a>
+    <a class="button button-secondary" href="{% url 'create_car' %}">Add car</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-value">{{ stats.cars }}</span><span class="stat-label">Cars</span></div>
+  <div class="stat"><span class="stat-value">{{ stats.records }}</span><span class="stat-label">Services logged</span></div>
+  <div class="stat"><span class="stat-value">${{ stats.spent|floatformat:0 }}</span><span class="stat-label">Total spent</span></div>
+  <div class="stat {% if stats.overdue %}stat-alert{% endif %}"><span class="stat-value">{{ stats.overdue }}</span><span class="stat-label">Overdue</span></div>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Maintenance status</h2>
+    <a class="button button-secondary" href="{% url 'create_reminder' %}">Add reminder</a>
+  </div>
+  {% if reminders %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Status</th><th>Car</th><th>Service</th><th>Last done</th><th>Next due</th></tr>
+      </thead>
+      <tbody>
+        {% for item in reminders %}
+        <tr>
+          <td><span class="badge badge-{{ item.status }}">{{ item.label }}</span></td>
+          <td><a href="{% url 'show_car' item.reminder.car.pk %}">{{ item.reminder.car }}</a></td>
+          <td>{{ item.reminder.service_type }}</td>
+          <td>{% if item.last %}{{ item.last.date }} at {{ item.last.mileage }} mi{% else %}&mdash;{% endif %}</td>
+          <td>
+            {% if item.due_miles %}{{ item.due_miles }} mi{% endif %}
+            {% if item.due_miles and item.due_date %} or {% endif %}
+            {% if item.due_date %}{{ item.due_date }}{% endif %}
+            {% if not item.due_miles and not item.due_date %}&mdash;{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No active reminders yet. Add one to see what is coming up.</p>
+  {% endif %}
+</section>
+
+<div class="grid two">
+  <section class="card">
+    <div class="card-head">
+      <h2>Your cars</h2>
+      <a class="link-more" href="{% url 'show_all_cars' %}">View all</a>
+    </div>
+    {% if cars %}
+    <ul class="plain-list">
+      {% for car in cars %}
+      <li><a href="{% url 'show_car' car.pk %}">{{ car }}</a> <span class="muted">{{ car.current_mileage }} mi &middot; <a href="{% url 'update_mileage' car.pk %}">Update mileage</a></span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No cars yet. <a href="{% url 'create_car' %}">Add your first car.</a></p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Recent services</h2>
+      <a class="link-more" href="{% url 'show_all_records' %}">View all</a>
+    </div>
+    {% if recent_records %}
+    <ul class="plain-list">
+      {% for record in recent_records %}
+      <li>
+        <a href="{% url 'show_record' record.pk %}">{{ record.service_type }}</a>
+        <span class="muted">{{ record.car }} &middot; {{ record.date }} &middot; ${{ record.cost }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No services logged yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
