@@ -4,6 +4,7 @@ services:
     name: garage-log-api
     runtime: python
     plan: free
+    rootDir: garage-log-api
     buildCommand: bash build.sh
     startCommand: gunicorn config.wsgi:application
     healthCheckPath: /
