@@ -3,7 +3,7 @@
 The Django REST Framework backend for **Garage Log**, a car maintenance tracker. It stores cars, service records, and reminders, works out what's overdue, and serves the data to the React front end.
 
 - **Live app:** https://garage-log-web-mui.vercel.app/
-- **Front end repo:** https://github.com/YOUR_USERNAME/YOUR_FRONTEND_REPO
+- **Front end repo:** https://github.com/ADenny-pg/GarageLogWebMUI
 - **API health check:** https://garage-log-api-nxj8.onrender.com/
 
 > Hosted on a free tier that sleeps after 15 minutes idle, so the first request can take 30 seconds or more.
